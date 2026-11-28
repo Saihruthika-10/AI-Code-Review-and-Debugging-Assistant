@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Code Review Assistant</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <p class="eyebrow">PYTHON DEVELOPER TOOL</p>
+      <h1>AI Code Review &amp; Debugging Assistant</h1>
+      <p class="intro">Paste Python code to run local static checks and request an AI-powered review.</p>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="notice">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <section class="panel">
+      <form method="post">
+        <label for="code">Python source code</label>
+        <textarea id="code" name="code" spellcheck="false" placeholder="def add(a, b):&#10;    return a + b">{{ code }}</textarea>
+        <div class="form-row">
+          <span class="hint">Maximum 12,000 characters. Code is analyzed, not executed.</span>
+          <button type="submit">Review my code</button>
+        </div>
+      </form>
+    </section>
+
+    {% if result %}
+      <section class="panel">
+        <h2>Local analysis</h2>
+        {% if result.local.syntax_valid %}
+          <p class="status good">Python syntax parsed successfully.</p>
+          <div class="stats">
+            <div><strong>{{ result.local.functions }}</strong><span>Functions</span></div>
+            <div><strong>{{ result.local.classes }}</strong><span>Classes</span></div>
+            <div><strong>{{ result.local.imports|length }}</strong><span>Imported modules</span></div>
+          </div>
+        {% else %}
+          <p class="status bad">Syntax issue: {{ result.local.syntax_error }}</p>
+        {% endif %}
+        <h3>Static-check findings</h3>
+        <ul>{% for finding in result.local.findings %}<li>{{ finding }}</li>{% endfor %}</ul>
+        {% if result.local.imports %}
+          <h3>Imports found</h3><p>{{ result.local.imports|join(", ") }}</p>
+        {% endif %}
+      </section>
+
+      <section class="panel">
+        <h2>AI review</h2>
+        {% if result.ai.available %}
+          <p class="status good">AI review received.</p>
+        {% else %}
+          <p class="status warning">AI review unavailable</p>
+        {% endif %}
+        <pre class="review">{{ result.ai.text }}</pre>
+      </section>
+    {% endif %}
+
+    <footer>
+      <strong>Safety note:</strong> This starter app parses code and sends it to the configured AI provider for review.
+      It does not execute submitted code. Do not paste passwords, API keys, personal data, or confidential source code.
+    </footer>
+  </main>
+</body>
+</html>
